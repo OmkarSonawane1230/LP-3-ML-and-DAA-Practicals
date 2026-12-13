@@ -1,6 +1,0 @@
-touch Practical_1.py
-touch Practical_2.py
-touch Practical_3.py
-touch Practical_4.py
-touch Practical_5.py
-touch Practical_6.py
