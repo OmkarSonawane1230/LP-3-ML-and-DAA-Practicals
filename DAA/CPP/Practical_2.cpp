@@ -1,41 +1,51 @@
+// Practical 2: Huffman Encoding (Greedy Strategy)
 #include <iostream>
+#include <queue>
 #include <string>
 #include <vector>
-#include <algorithm>
 using namespace std;
 
-// Time: O(n log n + nD); space: O(n + D), where D is the largest deadline.
-struct Job {
-    string id;
-    int deadline;
-    int profit;
+struct Node {
+    char character;
+    int frequency;
+    Node *left;
+    Node *right;
+
+    Node(char ch, int freq, Node *leftChild = nullptr, Node *rightChild = nullptr)
+        : character(ch), frequency(freq), left(leftChild), right(rightChild) {}
 };
 
+struct CompareFrequency {
+    bool operator()(Node *a, Node *b) {
+        return a->frequency > b->frequency;
+    }
+};
+
+void printCodes(Node *node, string code) {
+    if (node->left == nullptr && node->right == nullptr) {
+        cout << node->character << ": " << (code.empty() ? "0" : code) << '\n';
+        return;
+    }
+    printCodes(node->left, code + "0");
+    printCodes(node->right, code + "1");
+}
+
 int main() {
-    vector<Job> jobs = {{"A", 2, 100}, {"B", 1, 19}, {"C", 2, 27},
-                        {"D", 1, 25}, {"E", 3, 15}};
-    sort(jobs.begin(), jobs.end(), [](const Job &a, const Job &b) {
-        return a.profit > b.profit;
-    });
+    vector<char> characters = {'a', 'b', 'c', 'd', 'e', 'f'};
+    vector<int> frequencies = {5, 9, 12, 13, 16, 45};
+    priority_queue<Node *, vector<Node *>, CompareFrequency> minHeap;
 
-    int maxDeadline = 0;
-    for (const Job &job : jobs)
-        maxDeadline = max(maxDeadline, job.deadline);
-    vector<string> slots(maxDeadline, "");
-    int totalProfit = 0;
+    for (size_t i = 0; i < characters.size(); i++)
+        minHeap.push(new Node(characters[i], frequencies[i]));
 
-    for (const Job &job : jobs) {
-        for (int slot = min(job.deadline, maxDeadline) - 1; slot >= 0; slot--) {
-            if (slots[slot].empty()) {
-                slots[slot] = job.id;
-                totalProfit += job.profit;
-                break;
-            }
-        }
+    while (minHeap.size() > 1) {
+        Node *left = minHeap.top();
+        minHeap.pop();
+        Node *right = minHeap.top();
+        minHeap.pop();
+        minHeap.push(new Node('\0', left->frequency + right->frequency, left, right));
     }
 
-    cout << "Selected job sequence: ";
-    for (const string &job : slots)
-        if (!job.empty()) cout << job << ' ';
-    cout << "\nMaximum profit: " << totalProfit << '\n';
+    cout << "Huffman codes:\n";
+    printCodes(minHeap.top(), "");
 }

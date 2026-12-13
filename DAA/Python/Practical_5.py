@@ -1,12 +1,39 @@
-# Time: O(nk); space: O(nk), assuming 0 <= k <= n.
-n, k = 5, 2
-dp = [[0] * (k + 1) for _ in range(n + 1)]
+# Practical 5: n-Queens Matrix with First Queen Placed (Backtracking)
 
-for i in range(n + 1):
-    for j in range(min(i, k) + 1):
-        if j == 0 or j == i:
-            dp[i][j] = 1
-        else:
-            dp[i][j] = dp[i - 1][j - 1] + dp[i - 1][j]
+def is_safe(board, row, col):
+    # Check every queen, including the queen fixed at the starting position.
+    for r in range(len(board)):
+        for c in range(len(board)):
+            if board[r][c] == 1:
+                if c == col or abs(r - row) == abs(c - col):
+                    return False
+    return True
 
-print(f"C({n}, {k}) = {dp[n][k]}")
+
+def solve_queens(board, row, fixed_row):
+    n = len(board)
+    if row == n:
+        return True
+    if row == fixed_row:
+        return solve_queens(board, row + 1, fixed_row)
+
+    for col in range(n):
+        if is_safe(board, row, col):
+            board[row][col] = 1
+            if solve_queens(board, row + 1, fixed_row):
+                return True
+            board[row][col] = 0  # Backtrack
+    return False
+
+
+# Sample input: board size and first queen position (1-based).
+n = 8
+fixed_row, fixed_col = 1, 1
+board = [[0] * n for _ in range(n)]
+board[fixed_row - 1][fixed_col - 1] = 1
+
+if solve_queens(board, 0, fixed_row - 1):
+    for row in board:
+        print(*row)
+else:
+    print("No solution found.")

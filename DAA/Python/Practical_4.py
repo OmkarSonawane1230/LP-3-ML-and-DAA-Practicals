@@ -1,3 +1,4 @@
+# Practical 4: 0-1 Knapsack Problem (Dynamic Programming or Branch and Bound)
 # Time: O(nW); space: O(nW), where W is the knapsack capacity.
 weights, values, capacity = [1, 3, 4, 5], [1, 4, 5, 7], 7
 dp = [[0] * (capacity + 1) for _ in range(len(weights) + 1)]

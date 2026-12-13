@@ -1,23 +1,20 @@
-# Iterative: O(n) time, O(1) space; recursive: O(2^n) time, O(n) stack.
-n = 8
-calls = 0
+# Practical 1: Non-Recursive and Recursive Fibonacci Numbers with Time & Space Complexity Analysis
 
-
-def fib_iter(n):
+def fibonacci_iterative(n):
     a, b = 0, 1
     for _ in range(n):
         a, b = b, a + b
     return a
 
 
-def fib_rec(n):
-    global calls
-    calls += 1
+def fibonacci_recursive(n):
     if n <= 1:
         return n
-    return fib_rec(n - 1) + fib_rec(n - 2)
+    return fibonacci_recursive(n - 1) + fibonacci_recursive(n - 2)
 
 
-print(f"n = {n}")
-print(f"Iterative: {fib_iter(n)} (steps: {n})")
-print(f"Recursive: {fib_rec(n)} (calls: {calls})")
+n = 8
+print(f"Fibonacci({n}) using iteration: {fibonacci_iterative(n)}")
+print(f"Fibonacci({n}) using recursion: {fibonacci_recursive(n)}")
+print("Iterative: O(n) time and O(1) space.")
+print("Recursive: O(2^n) time and O(n) call-stack space.")

@@ -1,3 +1,4 @@
+// Practical 4: 0-1 Knapsack Problem (Dynamic Programming or Branch and Bound)
 #include <algorithm>
 #include <iostream>
 #include <vector>

@@ -1,18 +1,48 @@
-#include <algorithm>
+// Practical 5: n-Queens Matrix with First Queen Placed (Backtracking)
+#include <cstdlib>
 #include <iostream>
 #include <vector>
 using namespace std;
 
-// Time: O(nk); space: O(nk), assuming 0 <= k <= n.
-int main() {
-    int n = 5, k = 2;
-    vector<vector<int>> dp(n + 1, vector<int>(k + 1, 0));
-
-    for (int i = 0; i <= n; i++) {
-        for (int j = 0; j <= min(i, k); j++) {
-            if (j == 0 || j == i) dp[i][j] = 1;
-            else dp[i][j] = dp[i - 1][j - 1] + dp[i - 1][j];
+bool isSafe(const vector<vector<int>> &board, int row, int col) {
+    int n = board.size();
+    for (int r = 0; r < n; r++) {
+        for (int c = 0; c < n; c++) {
+            if (board[r][c] &&
+                (c == col || abs(r - row) == abs(c - col)))
+                return false;
         }
     }
-    cout << "C(" << n << ", " << k << ") = " << dp[n][k] << '\n';
+    return true;
+}
+
+bool solveQueens(vector<vector<int>> &board, int row, int fixedRow) {
+    int n = board.size();
+    if (row == n) return true;
+    if (row == fixedRow) return solveQueens(board, row + 1, fixedRow);
+
+    for (int col = 0; col < n; col++) {
+        if (isSafe(board, row, col)) {
+            board[row][col] = 1;
+            if (solveQueens(board, row + 1, fixedRow)) return true;
+            board[row][col] = 0; // Backtrack
+        }
+    }
+    return false;
+}
+
+int main() {
+    // Sample input: first queen position uses 1-based row and column numbers.
+    int n = 8, fixedRow = 1, fixedCol = 1;
+    vector<vector<int>> board(n, vector<int>(n, 0));
+    board[fixedRow - 1][fixedCol - 1] = 1;
+
+    if (solveQueens(board, 0, fixedRow - 1)) {
+        for (const auto &row : board) {
+            for (int cell : row) cout << cell << ' ';
+            cout << '\n';
+        }
+    } else {
+        cout << "No solution found.\n";
+    }
 }

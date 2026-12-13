@@ -1,47 +1,72 @@
+// Practical 6: Analysis of Deterministic and Randomized Quick Sort
 #include <cstdlib>
 #include <iostream>
+#include <string>
+#include <vector>
 using namespace std;
 
-const int SIZE = 8;
+struct Counts {
+    int comparisons = 0;
+    int swaps = 0;
+};
 
-// For board size N: time O(N! * N^2) with this safety check; space O(N^2).
-bool isSafe(int board[SIZE][SIZE], int row, int col) {
-    for (int previousRow = 0; previousRow < row; previousRow++) {
-        for (int previousCol = 0; previousCol < SIZE; previousCol++)
-            if (board[previousRow][previousCol] &&
-                (previousCol == col || abs(previousCol - col) == row - previousRow))
-                return false;
+int partition(vector<int> &values, int low, int high, Counts &counts,
+              bool randomized) {
+    int pivotIndex = randomized ? low + rand() % (high - low + 1) : high;
+    if (pivotIndex != high) {
+        swap(values[pivotIndex], values[high]);
+        counts.swaps++;
     }
-    return true;
-}
 
-bool solveQueens(int board[SIZE][SIZE], int row, int fixedRow) {
-    if (row == SIZE) return true;
-    if (row == fixedRow) return solveQueens(board, row + 1, fixedRow);
-
-    for (int col = 0; col < SIZE; col++) {
-        if (isSafe(board, row, col)) {
-            board[row][col] = 1;
-            if (solveQueens(board, row + 1, fixedRow)) return true;
-            board[row][col] = 0;
+    int pivot = values[high];
+    int smaller = low - 1;
+    for (int current = low; current < high; current++) {
+        counts.comparisons++;
+        if (values[current] <= pivot) {
+            smaller++;
+            if (smaller != current) {
+                swap(values[smaller], values[current]);
+                counts.swaps++;
+            }
         }
     }
-    return false;
+
+    if (smaller + 1 != high) {
+        swap(values[smaller + 1], values[high]);
+        counts.swaps++;
+    }
+    return smaller + 1;
+}
+
+void quickSort(vector<int> &values, int low, int high, Counts &counts,
+               bool randomized) {
+    if (low < high) {
+        int pivot = partition(values, low, high, counts, randomized);
+        quickSort(values, low, pivot - 1, counts, randomized);
+        quickSort(values, pivot + 1, high, counts, randomized);
+    }
+}
+
+void compareSorts(const vector<int> &sample, const string &label) {
+    cout << "\n" << label << " input: ";
+    for (int value : sample) cout << value << ' ';
+
+    for (bool randomized : {false, true}) {
+        vector<int> values = sample;
+        Counts counts;
+        quickSort(values, 0, values.size() - 1, counts, randomized);
+        cout << "\n" << (randomized ? "Randomized" : "Deterministic") << ": ";
+        for (int value : values) cout << value << ' ';
+        cout << " comparisons=" << counts.comparisons
+             << ", swaps=" << counts.swaps;
+    }
+    cout << '\n';
 }
 
 int main() {
-    // Fixed queen position uses 1-based row and column numbers.
-    int fixedRow = 1, fixedCol = 1;
-    int board[SIZE][SIZE] = {};
-    board[fixedRow - 1][fixedCol - 1] = 1;
-
-    if (solveQueens(board, 0, fixedRow - 1)) {
-        cout << "Solution with queen at (" << fixedRow << ", " << fixedCol << "):\n";
-        for (int row = 0; row < SIZE; row++) {
-            for (int col = 0; col < SIZE; col++) cout << board[row][col] << ' ';
-            cout << '\n';
-        }
-    } else {
-        cout << "No solution found.\n";
-    }
+    srand(7); // Fixed seed makes the sample run repeatable.
+    compareSorts({1, 2, 3, 4, 5, 6, 7, 8}, "Sorted");
+    compareSorts({8, 3, 1, 7, 0, 10, 2, 5}, "Random");
+    cout << "\nBoth versions: average O(n log n); worst case O(n^2).\n"
+         << "Random pivots make consistently poor partitions less likely.\n";
 }

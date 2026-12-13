@@ -1,33 +1,48 @@
-# For board size N: time O(N! * N^2) with this safety check; space O(N^2).
-def safe(board, row, col):
-    for r in range(row):
-        c = board[r].index(1) if 1 in board[r] else -1
-        if c == col or abs(c - col) == row - r:
-            return False
-    return True
+# Practical 6: Analysis of Deterministic and Randomized Quick Sort
+import random
 
 
-def solve(board, row, fixed_row):
-    if row == 8:
-        return True
-    if row == fixed_row:
-        return solve(board, row + 1, fixed_row)
-    for col in range(8):
-        if safe(board, row, col):
-            board[row][col] = 1
-            if solve(board, row + 1, fixed_row):
-                return True
-            board[row][col] = 0
-    return False
+def partition(values, low, high, stats, randomized):
+    pivot_index = random.randint(low, high) if randomized else high
+    if pivot_index != high:
+        values[pivot_index], values[high] = values[high], values[pivot_index]
+        stats["swaps"] += 1
+
+    pivot = values[high]
+    smaller = low - 1
+    for current in range(low, high):
+        stats["comparisons"] += 1
+        if values[current] <= pivot:
+            smaller += 1
+            if smaller != current:
+                values[smaller], values[current] = values[current], values[smaller]
+                stats["swaps"] += 1
+
+    if smaller + 1 != high:
+        values[smaller + 1], values[high] = values[high], values[smaller + 1]
+        stats["swaps"] += 1
+    return smaller + 1
 
 
-# Fixed queen position uses 1-based row and column numbers.
-fixed_row, fixed_col = 1, 1
-board = [[0] * 8 for _ in range(8)]
-board[fixed_row - 1][fixed_col - 1] = 1
+def quick_sort(values, low, high, stats, randomized):
+    if low < high:
+        pivot = partition(values, low, high, stats, randomized)
+        quick_sort(values, low, pivot - 1, stats, randomized)
+        quick_sort(values, pivot + 1, high, stats, randomized)
 
-if solve(board, 0, fixed_row - 1):
-    for row in board:
-        print(*row)
-else:
-    print("No solution found.")
+
+def compare_sorts(sample, label):
+    print(f"\n{label} input: {sample}")
+    for randomized in (False, True):
+        values = sample.copy()
+        stats = {"comparisons": 0, "swaps": 0}
+        quick_sort(values, 0, len(values) - 1, stats, randomized)
+        name = "Randomized" if randomized else "Deterministic"
+        print(f"{name}: {values}, comparisons={stats['comparisons']}, "
+              f"swaps={stats['swaps']}")
+
+
+compare_sorts([1, 2, 3, 4, 5, 6, 7, 8], "Sorted")
+compare_sorts([8, 3, 1, 7, 0, 10, 2, 5], "Random")
+print("\nBoth versions: average O(n log n); worst case O(n^2).")
+print("Random pivots make consistently poor partitions less likely.")

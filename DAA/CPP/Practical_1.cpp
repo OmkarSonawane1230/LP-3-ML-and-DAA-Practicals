@@ -1,10 +1,10 @@
+// Practical 1: Non-Recursive and Recursive Fibonacci Numbers with Time & Space Complexity Analysis
 #include <iostream>
 using namespace std;
 
-// Iterative: O(n) time, O(1) space; recursive: O(2^n) time, O(n) stack.
-long long fibIter(int n, int &steps) {
+long long fibonacciIterative(int n) {
     long long a = 0, b = 1;
-    for (steps = 0; steps < n; steps++) {
+    for (int i = 0; i < n; i++) {
         long long next = a + b;
         a = b;
         b = next;
@@ -12,16 +12,17 @@ long long fibIter(int n, int &steps) {
     return a;
 }
 
-long long fibRec(int n, int &calls) {
-    calls++;
+long long fibonacciRecursive(int n) {
     if (n <= 1) return n;
-    return fibRec(n - 1, calls) + fibRec(n - 2, calls);
+    return fibonacciRecursive(n - 1) + fibonacciRecursive(n - 2);
 }
 
 int main() {
     int n = 8;
-    int steps, calls = 0;
-    cout << "n = " << n << '\n';
-    cout << "Iterative: " << fibIter(n, steps) << " (steps: " << steps << ")\n";
-    cout << "Recursive: " << fibRec(n, calls) << " (calls: " << calls << ")\n";
+    cout << "Fibonacci(" << n << ") using iteration: "
+         << fibonacciIterative(n) << '\n';
+    cout << "Fibonacci(" << n << ") using recursion: "
+         << fibonacciRecursive(n) << '\n';
+    cout << "Iterative: O(n) time and O(1) space.\n";
+    cout << "Recursive: O(2^n) time and O(n) call-stack space.\n";
 }

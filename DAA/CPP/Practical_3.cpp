@@ -1,14 +1,16 @@
+// Practical 3: Fractional Knapsack Problem (Greedy Method)
 #include <algorithm>
 #include <iomanip>
 #include <iostream>
 #include <vector>
 using namespace std;
 
-// Time: O(n log n); space: O(n) for the item list.
+// Time: O(n log n); space: O(n) for sorting the item list.
 int main() {
     vector<pair<double, double>> items = {{10, 60}, {20, 100}, {30, 120}};
     double capacity = 50;
-    sort(items.begin(), items.end(), [](auto a, auto b) {
+    sort(items.begin(), items.end(), [](pair<double, double> a,
+                                        pair<double, double> b) {
         return a.second / a.first > b.second / b.first;
     });
 
