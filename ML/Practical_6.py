@@ -1,7 +1,7 @@
-"""Cluster numeric sales data with K-Means and visualize the results."""
+"""Practical 6: Sales Data Clustering (K-Means)."""
 
+# 1. Import libraries
 from pathlib import Path
-
 import matplotlib.pyplot as plt
 import pandas as pd
 from sklearn.cluster import KMeans
@@ -9,59 +9,50 @@ from sklearn.decomposition import PCA
 from sklearn.preprocessing import StandardScaler
 
 
-CSV_PATH = Path(__file__).with_name("sales_data_sample.csv")
-
-
 def main():
-    # Keep numeric features and remove obvious order identifiers.
-    df = pd.read_csv(CSV_PATH, encoding="latin1")
-    identifier_columns = [
-        column
-        for column in ["ORDERNUMBER", "ORDERLINENUMBER"]
-        if column in df.columns
-    ]
-    numeric = df.select_dtypes(include="number").drop(
-        columns=identifier_columns
-    )
-    numeric = numeric.dropna(axis=1, how="all")
-    numeric = numeric.fillna(numeric.median())
+    # 2. Load dataset
+    csv_path = Path(__file__).with_name("sales_data_sample.csv")
+    df = pd.read_csv(csv_path, encoding="latin1")
 
-    if numeric.shape[1] < 2:
-        raise ValueError("The dataset needs at least two numeric features.")
-    if len(numeric) < 2:
-        raise ValueError("The dataset needs at least two rows.")
+    # 3. Preprocess data
+    df = df.drop(columns=["ORDERNUMBER", "ORDERLINENUMBER"])
+    X = df.select_dtypes(include="number").dropna(axis=1, how="all")
+    X = X.fillna(X.median())
 
-    X_scaled = StandardScaler().fit_transform(numeric)
-    print("Features used:", list(numeric.columns))
+    # 4. Scale data
+    scaler = StandardScaler()
+    X_scaled = scaler.fit_transform(X)
 
-    # Plot inertia for different k values to help select the cluster count.
-    max_k = min(10, len(numeric) - 1)
+    # 5. Define models (use Elbow Method to choose k)
     inertias = []
-    for k in range(1, max_k + 1):
-        model = KMeans(n_clusters=k, random_state=42, n_init=10)
-        model.fit(X_scaled)
-        inertias.append(model.inertia_)
+    for k in range(1, 11):
+        km = KMeans(n_clusters=k, random_state=42, n_init=10)
+        km.fit(X_scaled)
+        inertias.append(km.inertia_)
 
-    plt.plot(range(1, max_k + 1), inertias, marker="o")
-    plt.xlabel("Number of clusters (k)")
-    plt.ylabel("Inertia")
+    plt.plot(range(1, 11), inertias, marker="o")
     plt.title("Elbow Method")
+    plt.xlabel("Number of Clusters (k)")
+    plt.ylabel("Inertia")
     plt.grid(True)
     plt.show()
 
-    # Choose k after inspecting the elbow plot.
-    k = 3
-    model = KMeans(n_clusters=k, random_state=42, n_init=10)
-    labels = model.fit_predict(X_scaled)
-    print("Rows in each cluster:\n", pd.Series(labels).value_counts().sort_index())
+    models = {
+        "K-Means (k=3)": KMeans(n_clusters=3, random_state=42, n_init=10),
+    }
 
-    # Reduce the data to two dimensions for a simple cluster plot.
-    points = PCA(n_components=2).fit_transform(X_scaled)
-    plt.scatter(points[:, 0], points[:, 1], c=labels, cmap="viridis", s=20)
-    plt.xlabel("Principal component 1")
-    plt.ylabel("Principal component 2")
-    plt.title("Sales Data Clusters")
-    plt.show()
+    # 6. Train and evaluate models
+    for name, model in models.items():
+        y_pred = model.fit_predict(X_scaled)
+        print(f"\n--- {name} ---")
+        print("Cluster Counts:\n", pd.Series(y_pred).value_counts().sort_index())
+
+        points = PCA(n_components=2).fit_transform(X_scaled)
+        plt.scatter(points[:, 0], points[:, 1], c=y_pred, cmap="viridis", s=20)
+        plt.title(f"{name} Clusters")
+        plt.xlabel("PC 1")
+        plt.ylabel("PC 2")
+        plt.show()
 
 
 if __name__ == "__main__":
