@@ -1,0 +1,201 @@
+MACHINE LEARNING PRACTICALS - SIMPLE VIVA NOTES
+===============================================
+
+These notes explain the six ML practicals in the repository. The Python scripts
+were run with the included data to check the example results. Model scores can
+change if the data, split, settings, or software version changes.
+
+
+PRACTICAL 1: UBER FARE PREDICTION
+---------------------------------
+What we do:
+Predict a ride's fare from trip distance, pickup hour, day of week, and passenger
+count. This is a regression problem because the fare is a number.
+
+How it works:
+- Remove incomplete or invalid records and calculate straight-line distance from
+  pickup/drop-off coordinates using the Haversine formula.
+- Split the data into training and test sets.
+- Train Linear Regression and Random Forest Regression, then compare test results.
+
+Why we do it:
+To estimate fares from trip details and compare a simple model with a model that
+can learn more complex relationships.
+
+Output and meaning:
+Linear Regression: R2 = 0.537, RMSE = 2.792.
+Random Forest:     R2 = 0.670, RMSE = 2.356.
+R2 measures how much of the variation in fares the model explains; closer to 1 is
+better. RMSE is the typical prediction error in fare units; lower is better. For
+this run, Random Forest performs better because its R2 is higher and RMSE lower.
+The model is not perfect: fare also depends on factors not included here, such as
+traffic and route conditions.
+
+Viva answer:
+"I cleaned the trip data, calculated distance, and trained two regression models.
+On the test data, Random Forest gave the better result, with R2 0.670 and RMSE
+2.356."
+
+
+PRACTICAL 2: EMAIL SPAM CLASSIFICATION
+-------------------------------------
+What we do:
+Classify each email as Normal (0) or Spam (1). This is a binary classification
+problem.
+
+How it works:
+- Use numeric email features and separate the spam label.
+- Split the data into training and test sets while preserving the class proportions.
+- Scale feature values, then compare K-Nearest Neighbors (KNN) and Support Vector
+  Machine (SVM).
+
+Why we do it:
+To automatically identify unwanted email and compare two classification methods.
+
+Output and meaning:
+The test set contains 1,021 Normal emails but only 14 Spam emails, so the classes
+are imbalanced.
+KNN accuracy is 0.997. Its confusion matrix is [[1020, 1], [2, 12]]:
+1,020 Normal emails were correctly identified, 1 Normal email was marked Spam,
+2 Spam emails were missed, and 12 Spam emails were caught.
+SVM accuracy is 0.990. Its matrix is [[1020, 1], [9, 5]], so it caught 5 of the
+14 Spam emails and missed 9.
+The high accuracy alone is not enough to judge spam detection because most emails
+are Normal. The spam recall is more informative here: KNN catches more of the
+actual Spam emails in this run.
+
+Viva answer:
+"I compared KNN and SVM for Normal-versus-Spam classification. KNN caught 12 of
+14 Spam examples in the test set. Because the data has far more Normal emails,
+accuracy alone can hide missed Spam; I also look at the confusion matrix and
+recall."
+
+
+PRACTICAL 3: BANK CUSTOMER CHURN PREDICTION
+-------------------------------------------
+What we do:
+Predict whether a bank customer will leave the bank (churn) or stay. This is
+binary classification using a neural network.
+
+How it works:
+- Remove ID-like columns that should not be used as meaningful predictors.
+- Scale numeric columns and convert categories into numeric indicator columns.
+- Train a neural network with hidden layers, then test it on held-out data.
+
+Why we do it:
+Banks can use churn predictions to identify customers who may need attention.
+
+Output and meaning:
+The data has 10,000 rows, 10 features, and a churn rate of about 0.204 (20.4%).
+Accuracy is 0.854. The confusion matrix is [[1552, 41], [252, 155]]:
+1,552 customers who stayed were correctly predicted; 41 were incorrectly flagged
+as churners. Of the customers who churned, 155 were detected and 252 were missed.
+So the model is fairly accurate overall but misses many churners: churn recall is
+only 0.38. The different class sizes mean accuracy should not be considered alone.
+
+Viva answer:
+"I trained a neural network to predict customer churn. It achieved 85.4% accuracy,
+but the confusion matrix shows that it found only 155 of 407 churners. This means
+there is room to improve churn recall, for example by handling class imbalance."
+
+
+PRACTICAL 4: GRADIENT DESCENT
+-----------------------------
+What we do:
+Find the minimum of y = (x + 3)^2 by repeatedly updating x.
+
+How it works:
+- The derivative (gradient) is 2(x + 3).
+- Update using: new x = old x - learning rate times gradient.
+- Start at x = 2, use learning rate 0.1, and repeat for 30 steps.
+
+Why we do it:
+Gradient descent is a basic optimization method used to reduce a model's error
+during training.
+
+Output and meaning:
+The minimum of this parabola is at x = -3, where y = 0. The output moves from
+x = 2 toward -3 and the y value decreases from 16 to about 0.00004 after 30 steps.
+It gets close but does not print exactly -3 because it makes a finite number of
+updates. The plot shows the curve and the sequence of visited points.
+
+Viva answer:
+"I used the gradient to move x downhill on the function. Starting at 2, the
+updates approach the minimum at x = -3, and the function value approaches zero."
+
+
+PRACTICAL 5: DIABETES PREDICTION WITH KNN
+-----------------------------------------
+What we do:
+Predict the dataset's Outcome as 0 or 1 using K-Nearest Neighbors (KNN). This is a
+binary classification exercise, not a medical diagnosis.
+
+How it works:
+- Split patient measurements (features) from the Outcome label.
+- Treat impossible zero measurements in selected medical fields as missing and
+  replace missing values with the column median.
+- Scale the features and classify each test row using its five nearest training
+  rows.
+
+Why we do it:
+To demonstrate a distance-based classifier on a real-world labelled dataset.
+Scaling matters because KNN compares distances and large-valued features could
+otherwise dominate.
+
+Output and meaning:
+Confusion matrix: [[83, 17], [21, 33]].
+Assuming 0 means no diabetes and 1 means diabetes:
+83 no-diabetes cases were correctly predicted, 17 were falsely flagged,
+21 diabetes cases were missed, and 33 were correctly identified.
+Accuracy = 0.753 (75.3%); error rate = 0.247 (24.7%).
+Precision = 0.660: of the cases predicted positive, 66.0% were positive.
+Recall = 0.611: the model found 61.1% of the positive cases.
+
+Viva answer:
+"I cleaned and scaled the measurements, then used the five nearest neighbours to
+predict the outcome. The test accuracy was 75.3%; the confusion matrix also shows
+the false positives and missed positive cases."
+
+
+PRACTICAL 6: SALES CUSTOMER CLUSTERING WITH K-MEANS
+---------------------------------------------------
+What we do:
+Group sales records into three clusters without using known group labels. This is
+unsupervised learning.
+
+How it works:
+- Select usable numeric sales features and remove order-number identifiers.
+- Standardize the features so that large measurement scales do not dominate.
+- Plot inertia for different k values (the elbow method), choose k = 3, and fit
+  K-Means.
+- Use PCA to display the clusters in two dimensions.
+
+Why we do it:
+Clustering can reveal groups or patterns in sales data when there is no target
+label. A business might use such groups to explore different sales patterns.
+
+Output and meaning:
+The seven features used are QUANTITYORDERED, PRICEEACH, SALES, QTR_ID, MONTH_ID,
+YEAR_ID, and MSRP. With k = 3, the clusters contain 1,043, 850, and 930 rows
+(2,823 rows total). The plotted points use PCA components to show a two-dimensional
+view of data that has more features. Cluster numbers 0, 1, and 2 are just labels;
+they do not mean low, medium, and high, and the clusters need interpretation from
+their feature values.
+
+Viva answer:
+"I used K-Means to group sales records without predefined labels. After scaling
+the numeric data and choosing three clusters from the elbow plot, I got groups of
+1,043, 850, and 930 rows. PCA helps visualize the groups in two dimensions."
+
+
+FAST REVISION
+-------------
+Regression predicts a number; classification predicts a category.
+Supervised learning uses known answers (fare, spam, churn, diabetes).
+Unsupervised learning finds groups without known answers (K-Means sales clusters).
+Training data teaches the model; test data checks it on held-out examples.
+Accuracy is the share of all predictions that are correct.
+Precision: when the model predicts positive, how often is it right?
+Recall: of all actual positives, how many did the model find?
+Confusion matrix rows are actual classes and columns are predicted classes in
+these practicals.
